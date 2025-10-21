@@ -1,0 +1,81 @@
+Arquitetura de Backend Sugerida: Moto Valdo (Node.js/Express + MongoDB)
+
+Abaixo está um esboço da arquitetura de Backend recomendada para gerenciar dados em tempo real, como localização de condutores, solicitações de corrida (matching) e autenticação de forma mais controlada.
+
+1. Tecnologias Principais
+
+Componente
+
+Tecnologia
+
+Propósito
+
+Linguagem/Framework
+
+Node.js (com Express)
+
+Servidor de API RESTful. Ideal para aplicações de tempo real (I/O intensivo).
+
+Banco de Dados
+
+MongoDB (ou outro NoSQL, como Firebase RTDB)
+
+Flexível e escalável, perfeito para armazenar perfis de usuários, dados de corrida e logs.
+
+Tempo Real (Opcional)
+
+Socket.IO
+
+Essencial para comunicação instantânea (chat, movimento de moto no mapa) entre passageiro e condutor.
+
+2. Estrutura de Dados (MongoDB Collections)
+
+Coleção
+
+Propósito
+
+users
+
+Armazena o perfil completo (Nome, CPF, CNH, Moto, Endereço, Role: Condutor/Passageiro).
+
+live_locations
+
+Armazena a localização GPS em tempo real de condutores online. É uma coleção temporária para cálculos de proximidade (geospatial indexing).
+
+rides
+
+Armazena o histórico e o status atual das corridas (status: pending, accepted, started, completed, cancelled).
+
+requests
+
+(Temporário) Fila de solicitações de corrida de passageiros aguardando um Condutor.
+
+payments
+
+Histórico de transações e métodos de pagamento.
+
+3. Fluxo de Tempo Real (Matching de Corridas)
+
+Passageiro Solicita: O Frontend envia uma requisição (API RESTful) para /api/request-ride com pickup_location e dropoff_location.
+
+Backend Processa:
+
+O servidor Express recebe o pedido.
+
+Faz uma consulta GeoSpatial no live_locations (MongoDB) para encontrar os 5-10 condutores mais próximos do ponto de coleta.
+
+O servidor usa Socket.IO para enviar uma notificação em tempo real ("Nova Corrida!") apenas para os condutores encontrados.
+
+Condutor Aceita: O Condutor clica em "Aceitar". O Frontend envia a requisição /api/accept-ride/:requestId.
+
+Backend Confirma: O status da corrida é atualizado em rides para accepted, e o Passageiro recebe a notificação (via Socket.IO) com os dados do Condutor (Nome, Modelo da Moto, etc.).
+
+4. Diferença da Implementação Atual (Firestore)
+
+A implementação atual utiliza o Firebase Firestore para simular a persistência dos dados:
+
+users/{userId}/profile_data/profile (Simula users): Armazena os dados de cadastro.
+
+public/data/live_conductors/{userId} (Simula live_locations): Armazena a localização pública dos condutores online.
+
+Para um aplicativo de produção com Node.js/MongoDB, você substituiria todas as chamadas firebase-firestore.js por chamadas à sua própria API Express.

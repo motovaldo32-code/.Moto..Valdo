@@ -1,0 +1,54 @@
+const CACHE_NAME = 'motovaldo-cache-v1';
+const urlsToCache = [
+    './',
+    './index.html',
+    './styles.css',
+    './script.js',
+    './manifest.json',
+    // Adicionar todos os arquivos na pasta assets
+    '/assets/Icon.192.png',
+    // Incluir o CDN do Leaflet e Firebase (Embora o Firebase/Leaflet dependam de rede, 
+    // é bom fazer o cache das folhas de estilo e JS, se possível)
+];
+
+// Instalação: Cache dos arquivos estáticos
+self.addEventListener('install', event => {
+    event.waitUntil(
+        caches.open(CACHE_NAME)
+            .then(cache => {
+                console.log('Cache aberto com sucesso.');
+                return cache.addAll(urlsToCache);
+            })
+    );
+});
+
+// Fetch: Servir arquivos do cache, caindo para a rede
+self.addEventListener('fetch', event => {
+    event.respondWith(
+        caches.match(event.request)
+            .then(response => {
+                // Retorna o cache se encontrado
+                if (response) {
+                    return response;
+                }
+                // Senão, busca na rede
+                return fetch(event.request);
+            })
+    );
+});
+
+// Ativação: Limpar caches antigos
+self.addEventListener('activate', event => {
+    const cacheWhitelist = [CACHE_NAME];
+    event.waitUntil(
+        caches.keys().then(cacheNames => {
+            return Promise.all(
+                cacheNames.map(cacheName => {
+                    if (cacheWhitelist.indexOf(cacheName) === -1) {
+                        return caches.delete(cacheName);
+                    }
+                })
+            );
+        })
+    );
+});

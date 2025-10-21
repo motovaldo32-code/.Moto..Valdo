@@ -1,0 +1,30 @@
+Estrutura de Pastas PWA para GitHub Pages
+
+Para ter um PWA (Progressive Web App) funcional com cache offline no GitHub Pages, você precisa separar o código (HTML, CSS, JS) e incluir os arquivos de configuração do PWA (manifest.json e sw.js).
+
+Diretório Raiz (/ ou motovaldo/)
+├── index.html       <-- Onde o código principal da aplicação estará.
+├── styles.css       <-- Estilos de design (CSS, como o Tailwind customizado).
+├── script.js        <-- Toda a lógica de JavaScript e Firebase/Leaflet.
+├── manifest.json    <-- Arquivo de configuração do PWA (nome, ícones, cores).
+├── sw.js            <-- Service Worker (Para cache e funcionalidade offline).
+└── assets/          <-- Pasta para seus ícones e logos
+├── Icon.72x72.png
+├── Icon.96x96.png
+├── Icon.128x128.png
+├── Icon.144x144.png
+├── Icon.152x152.png
+├── Icon.192.png
+└── Icon.512.jpg
+
+Passos para Implementação Real:
+
+Separe o Código: Mova as seções <style> e <script type="module"> do index.html gerado para styles.css e script.js, respectivamente.
+
+Manifest: Crie o manifest.json (veja o esboço abaixo) e vincule-o no index.html: <link rel="manifest" href="./manifest.json">.
+
+Service Worker: Crie o sw.js (veja o esboço abaixo) e registre-o no script.js.
+
+Esboço do manifest.json
+
+Este arquivo descreve o PWA para o sistema operacional, permitindo a instalação na tela inicial.
